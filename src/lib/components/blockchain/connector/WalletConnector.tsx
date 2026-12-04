@@ -9,41 +9,27 @@ import { WalletIcon, LogOut, ArrowUpRight, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function WalletConnector() {
-  const { walletList, isConnected, isInitialized, isRestoringConnection, connect, disconnect, getChangeAddress, getBalance, ergoWallet } = useErgo();
+  const { walletList, isConnected, isInitialized, isRestoringConnection, connect, disconnect, getChangeAddress, ergoWallet } = useErgo();
   const [isOpen, setIsOpen] = useState(false);
   const [ergoAddress, setErgoAddress] = useState<string | null>(null);
-  const [ergBalance, setErgoBalance] = useState<string | null>("0");
   const [connectingWallet, setConnectingWallet] = useState<string | null>(null);
 
-  console.log(ergBalance); // To avoid linting error
-
-  // Fetch address and balance when wallet becomes connected (including after auto-reconnect)
+  // Fetch address when wallet becomes connected (including after auto-reconnect)
   useEffect(() => {
     if (isConnected && ergoWallet && !ergoAddress) {
       // Wallet is connected but address not fetched yet - fetch it now
       getChangeAddress()
-        .then(async (address) => {
+        .then((address) => {
           setErgoAddress(address);
-          try {
-            const ergoTokens = await getBalance();
-            const ergBalance = ergoTokens.find((item: any) => item.tokenId === "ERG");
-            if (ergBalance) {
-              const balance = parseInt(ergBalance.balance) / 1000000000;
-              setErgoBalance(balance.toString());
-            }
-          } catch (error) {
-            console.error("Error fetching balance:", error);
-          }
         })
         .catch((error) => {
           console.error("Error fetching address:", error);
         });
     } else if (!isConnected && ergoAddress) {
-      // Wallet disconnected - clear address and balance
+      // Wallet disconnected - clear address
       setErgoAddress(null);
-      setErgoBalance("0");
     }
-  }, [isConnected, ergoWallet, ergoAddress, getChangeAddress, getBalance]);
+  }, [isConnected, ergoWallet, ergoAddress, getChangeAddress]);
 
   // Legacy effect for manual connection (kept for backward compatibility)
   useEffect(() => {
@@ -56,22 +42,15 @@ export function WalletConnector() {
           if (success) {
             const address = await getChangeAddress();
             setErgoAddress(address);
-            const ergoTokens = await getBalance();
-            const ergBalance = ergoTokens.find((item: any) => item.tokenId === "ERG");
-            if (ergBalance) {
-              const balance = parseInt(ergBalance.balance) / 1000000000;
-              setErgoBalance(balance.toString());
-            }
           }
         })
         .catch(console.error);
     }
-  }, [connect, isConnected, getChangeAddress, walletList, getBalance]);
+  }, [connect, isConnected, getChangeAddress, walletList]);
 
   const handleConnect = async (walletName: string) => {
     try {
       setConnectingWallet(walletName);
-      console.log("Attempting to connect to wallet:", walletName);
 
       if (!window.ergoConnector) {
         console.error("Ergo connector not found. Is Nautilus installed?");
@@ -79,26 +58,16 @@ export function WalletConnector() {
       }
 
       const success = await connect(walletName);
-      console.log("Connection result:", success);
 
       if (success) {
         try {
           const address = await getChangeAddress();
-          console.log("Connected address:", address);
           setErgoAddress(address);
-          
-          const ergoTokens = await getBalance();
-          console.log("Connected balance:", ergoTokens);
-          const ergBalance = ergoTokens.find((item: any) => item.tokenId === "ERG");
-          if (ergBalance) {
-            const balance = parseInt(ergBalance.balance) / 1000000000;
-            setErgoBalance(balance.toString());
-          }
-          
+
           localStorage.setItem("connectedWallet", walletName);
           setIsOpen(false);
         } catch (error) {
-          console.error("Error fetching address/balance after connection:", error);
+          console.error("Error fetching address after connection:", error);
           // Still close the drawer even if fetching fails
           setIsOpen(false);
         }
@@ -114,7 +83,6 @@ export function WalletConnector() {
     disconnect();
     localStorage.removeItem("connectedWallet");
     setErgoAddress(null);
-    setErgoBalance(null);
   };
 
   if (isConnected && ergoAddress) {

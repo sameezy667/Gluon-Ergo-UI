@@ -51,7 +51,7 @@ export function TopNavbar() {
           {/* Left - Logo */}
           <div className="flex flex-1 items-center">
             <Link href="/" className="flex items-center">
-              <Image src={resolveAssetPath(tokenConfig.favicon, router.basePath)} alt="Gluon Logo" width={28} height={28} priority />
+              <Image src={resolveAssetPath(tokenConfig.favicon, router.basePath)} alt="Gluon Logo" width={28} height={28} className="h-7 w-auto" priority />
               <p className="ml-2 hidden font-sans text-2xl font-medium md:block">{tokenConfig.protocolName}</p>
             </Link>
           </div>
