@@ -274,6 +274,26 @@ describe("GluonStats Component Tests", () => {
     expect(screen.getByTestId("stat-proton-leverage").textContent).toBe("—");
   });
 
+  it("formats high-precision ERG prices to 4 decimals and small supplies to 6 sig figs", () => {
+    const snapshot: ProtocolSnapshot = {
+      ...createFakeSnapshot("healthy"),
+      targetPrice: 1_234_567_890n,
+      neutronsInCirculation: 2_057_227n,
+      protonsInCirculation: 2_057_000n,
+    };
+
+    renderWithGluon(<GluonStats />, {
+      deployment: syntheticGoldDeployment,
+      presentation: PRESENTATION["gluon-gold-v3"],
+      snapshot,
+    });
+
+    expect(screen.getByTestId("stat-target-price").textContent).toBe("1.2346 ERG");
+    expect(screen.getByText("Target: 1.2346 ERG (peg 100.0% of initial)")).toBeDefined();
+    expect(screen.getByTestId("stat-supply-neutron").textContent).toBe("0.00205723");
+    expect(screen.getByTestId("stat-supply-proton").textContent).toBe("0.002057");
+  });
+
   it("formats reserveRatio as 143% at q=0.7 using real SDK client.snapshot() math", () => {
     const minFee = syntheticGoldDeployment.minFee;
     const reserve = 1_000_000_000_000n;

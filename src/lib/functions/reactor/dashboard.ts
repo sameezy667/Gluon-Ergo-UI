@@ -79,3 +79,17 @@ export function formatFractionPercent(fraction: number): string {
   if (!Number.isFinite(fraction)) return "—";
   return (fraction * 100).toFixed(1);
 }
+
+/**
+ * Formats a token supply in base units: 2 decimal places for values >= 0.01,
+ * or up to 6 significant digits for non-zero values below 0.01 so small
+ * supplies (e.g. 0.002057) do not collapse to "0.00".
+ */
+export function formatTokenSupply(baseUnits: bigint, decimals: number): string {
+  const num = Number(formatUnits(baseUnits, decimals));
+  if (!Number.isFinite(num) || num === 0) return "0.00";
+  if (Math.abs(num) < 0.01) {
+    return num.toPrecision(6).replace(/\.?0+$/, "");
+  }
+  return num.toFixed(2);
+}

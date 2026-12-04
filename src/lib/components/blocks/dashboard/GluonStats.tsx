@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Card } from "@/lib/components/ui/card";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/lib/components/ui/tooltip";
-import { convertFromDecimals, format, formatApprox } from "@/lib/utils/erg-converter";
+import { convertFromDecimals, formatApprox } from "@/lib/utils/erg-converter";
 import { formatUnits } from "@/lib/utils/amounts";
 import { Scale, Percent, Loader2, TrendingUp, TrendingDown, Activity, Landmark } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
@@ -18,8 +18,8 @@ import NeutronIcon from "@/lib/components/icons/NeutronIcon";
 import ProtonIcon from "@/lib/components/icons/ProtonIcon";
 import { VolumeChart } from "@/lib/components/blocks/dashboard/VolumeChart";
 import { useGluon } from "@/lib/hooks/useGluon";
-import { formatQPercent, formatDriftPercent } from "@/lib/functions/reactor/health";
-import { sumVolumeBuckets, formatFractionPercent } from "@/lib/functions/reactor/dashboard";
+import { formatQPercent, formatDriftPercent, formatErgPrice } from "@/lib/functions/reactor/health";
+import { sumVolumeBuckets, formatFractionPercent, formatTokenSupply } from "@/lib/functions/reactor/dashboard";
 import { deriveReactorErrorMessage } from "@/lib/functions/reactor/availability";
 
 type VolumeWindow = 1 | 7 | 14;
@@ -107,9 +107,9 @@ export function GluonStats() {
   };
 
   const pegDriftPercent = snapshot ? formatDriftPercent(snapshot.pegFactor, snapshot.initialPegFactor) : "—";
-  const targetPriceFormatted = snapshot ? formatUnits(snapshot.targetPrice, 9) : "—";
+  const targetPriceFormatted = snapshot ? formatErgPrice(snapshot.targetPrice, 4) : "—";
   const targetNote = snapshot
-    ? `Target: ${targetPriceFormatted} ERG (peg ${pegDriftPercent}% of initial)`
+    ? `Target: ${targetPriceFormatted} (peg ${pegDriftPercent}% of initial)`
     : undefined;
 
   const volumePlusNano = snapshot ? sumVolumeBuckets(snapshot.volumes.plus, volumeWindow) : 0n;
@@ -206,7 +206,7 @@ export function GluonStats() {
 
                 <div className="space-y-2">
                   <div className="text-2xl font-bold text-foreground" data-testid="stat-target-price">
-                    {isLoading ? <Skeleton className="mx-auto h-8 w-20" /> : snapshot ? `${format(convertFromDecimals(snapshot.targetPrice, 9))} ERG` : "—"}
+                    {isLoading ? <Skeleton className="mx-auto h-8 w-20" /> : snapshot ? formatErgPrice(snapshot.targetPrice, 4) : "—"}
                   </div>
                   <div className="text-sm text-muted-foreground">
                     {renderTooltip(
@@ -275,13 +275,13 @@ export function GluonStats() {
                 </div>
                 <div className="space-y-2">
                   <div className="text-2xl font-bold text-foreground" data-testid="stat-supply-neutron">
-                    {isLoading ? <Skeleton className="mx-auto h-8 w-16" /> : snapshot ? convertFromDecimals(snapshot.neutronsInCirculation, neutronDecimals).toFixed(2) : "—"}
+                    {isLoading ? <Skeleton className="mx-auto h-8 w-16" /> : snapshot ? formatTokenSupply(snapshot.neutronsInCirculation, neutronDecimals) : "—"}
                   </div>
                   <div className="text-sm text-muted-foreground">{neutronName} Supply</div>
                 </div>
                 <div className="space-y-2">
                   <div className="text-2xl font-bold text-foreground" data-testid="stat-supply-proton">
-                    {isLoading ? <Skeleton className="mx-auto h-8 w-16" /> : snapshot ? convertFromDecimals(snapshot.protonsInCirculation, protonDecimals).toFixed(2) : "—"}
+                    {isLoading ? <Skeleton className="mx-auto h-8 w-16" /> : snapshot ? formatTokenSupply(snapshot.protonsInCirculation, protonDecimals) : "—"}
                   </div>
                   <div className="text-sm text-muted-foreground">{protonName} Supply</div>
                 </div>

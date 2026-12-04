@@ -269,5 +269,22 @@ describe("ReactorHealth Component Tests", () => {
       }
     }
   });
+
+  it("caps ERG price displays at 4 decimals without trailing zeros", () => {
+    const snapshot = {
+      ...createFakeSnapshot("healthy"),
+      targetPrice: 1_234_567_890n,
+      pegUnitPrice: 2_000_000_000n,
+      neutronPrice: 1_485_000_000n,
+      protonPrice: 500_040_000n,
+    };
+
+    render(<ReactorHealth snapshot={snapshot} deployment={syntheticGoldDeployment} />);
+
+    expect(screen.getByText("1.2346 ERG")).toBeDefined();
+    expect(screen.getByText("2 ERG")).toBeDefined();
+    expect(screen.getByText("1.485 ERG")).toBeDefined();
+    expect(screen.getByText("0.5 ERG")).toBeDefined();
+  });
 });
 

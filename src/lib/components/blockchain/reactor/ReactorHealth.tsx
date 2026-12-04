@@ -170,7 +170,7 @@ export function ReactorHealth({
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-muted-foreground">{targetDescription.text}</span>
                       <span className="shrink-0 font-semibold text-foreground">
-                        {formatErgPrice(snapshot.targetPrice)}
+                        {formatErgPrice(snapshot.targetPrice, 4)}
                       </span>
                     </div>
 
@@ -179,7 +179,7 @@ export function ReactorHealth({
                         Oracle price ({deployment.peg})
                       </span>
                       <span className="shrink-0 font-medium text-foreground">
-                        {formatErgPrice(snapshot.pegUnitPrice)}
+                        {formatErgPrice(snapshot.pegUnitPrice, 4)}
                       </span>
                     </div>
 
@@ -188,7 +188,7 @@ export function ReactorHealth({
                         {deployment.tokens.neutron.name} market price
                       </span>
                       <span className="shrink-0 font-medium text-foreground">
-                        {formatErgPrice(snapshot.neutronPrice)}
+                        {formatErgPrice(snapshot.neutronPrice, 4)}
                       </span>
                     </div>
 
@@ -197,7 +197,7 @@ export function ReactorHealth({
                         {deployment.tokens.proton.name} market price
                       </span>
                       <span className="shrink-0 font-medium text-foreground">
-                        {formatErgPrice(snapshot.protonPrice)}
+                        {formatErgPrice(snapshot.protonPrice, 4)}
                       </span>
                     </div>
                   </div>

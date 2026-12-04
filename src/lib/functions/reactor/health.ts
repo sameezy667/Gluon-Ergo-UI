@@ -117,10 +117,27 @@ export function formatDriftRatio(pegFactor: bigint, initialPegFactor: bigint): s
 }
 
 /**
- * Formats a nanoERG price value as "<decimal> ERG".
+ * Formats a nanoERG price value as "<decimal> ERG", optionally rounding half-up
+ * to at most `maxDecimals` decimal places with trailing fractional zeros trimmed.
  */
-export function formatErgPrice(nano: bigint): string {
-  return `${formatUnits(nano, 9)} ERG`;
+export function formatErgPrice(nano: bigint, maxDecimals: number = 9): string {
+  if (maxDecimals >= 9) {
+    return `${formatUnits(nano, 9)} ERG`;
+  }
+  const clamped = Math.max(0, Math.floor(maxDecimals));
+  const isNegative = nano < 0n;
+  const abs = isNegative ? -nano : nano;
+  const divisor = 10n ** BigInt(9 - clamped);
+  const rounded = (abs + divisor / 2n) / divisor;
+  const scale = 10n ** BigInt(clamped);
+  const whole = rounded / scale;
+  const frac = rounded % scale;
+  const sign = isNegative && rounded > 0n ? "-" : "";
+  if (clamped === 0 || frac === 0n) {
+    return `${sign}${whole.toString()} ERG`;
+  }
+  const fracStr = frac.toString().padStart(clamped, "0").replace(/0+$/, "");
+  return `${sign}${whole.toString()}.${fracStr} ERG`;
 }
 
 /**
