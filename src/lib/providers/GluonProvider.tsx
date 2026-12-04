@@ -27,16 +27,27 @@ export interface GluonProviderProps {
   pollIntervalMs?: number;
 }
 
+export function createGluonClient(deployment: GluonDeployment, nodeUrl: string): GluonClient {
+  // Wrap globalThis.fetch so ErgoNode calling `this.fetch(...)` never binds `this` to the ErgoNode instance,
+  // which throws `TypeError: Failed to execute 'fetch' on 'Window': Illegal invocation` in browsers.
+  const boundFetch: typeof fetch = Object.assign(
+    (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => globalThis.fetch(input, init),
+    { preconnect: globalThis.fetch.preconnect }
+  );
+  return new GluonClient({
+    deployment,
+    nodeUrl,
+    fetch: boundFetch,
+  });
+}
+
 export function GluonProvider({ children, client: customClient, pollIntervalMs = 30000 }: GluonProviderProps) {
   const deployment = env.deployment;
   const presentation = useMemo(() => PRESENTATION[env.deploymentName] || PRESENTATION["gluon-gold-v3"], []);
 
   const client = useMemo(() => {
     if (customClient) return customClient;
-    return new GluonClient({
-      deployment: env.deployment,
-      nodeUrl: env.nodeUrl,
-    });
+    return createGluonClient(env.deployment, env.nodeUrl);
   }, [customClient]);
 
   const [chain, setChain] = useState<ChainState | undefined>(undefined);
